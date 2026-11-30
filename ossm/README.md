@@ -52,6 +52,34 @@ An useful hint is to make use of a build cache for bazel. The [pre-submit.sh](./
 
 The [pre-submit.sh](./ci/pre-submit.sh) is the one that runs on our CI (more on this later), it builds Proxy and runs all the tests. This might take a while. Again, feel free to tweak it locally while doing your development builds. You can also totally ignore this script and run the bazel commands by hand, inside the container shell.
 
+### Build Proxy with a local wee8 archive
+
+On a Linux x86_64 host with access to a running local Docker Engine, run this
+from the Proxy checkout.
+
+```bash
+./ossm/scripts/build-proxy-with-wee8.sh
+```
+
+The first run reuses `localhost/proxy-wee8:1.32` if available, or builds it
+from the producer checkout at `~/V8-LIBRARY/proxy-wee8`. Set `WEE8_PRODUCER`
+if you cloned the producer elsewhere. For an existing bundle, choose one input:
+
+```bash
+WEE8_BUNDLE=/path/to/extracted/wee8 ./ossm/scripts/build-proxy-with-wee8.sh
+WEE8_IMAGE='registry/repository@sha256:<digest>' ./ossm/scripts/build-proxy-with-wee8.sh
+```
+
+Use the producer's matching Linux x86_64/libstdc++ archive and headers (V8
+14.6.202.10 for this pin). The script supplies their Bazel definition, mounts
+them in the standard Maistra builder, and checks the final Envoy link action
+before building `//:envoy`. Pass `--check` to stop after link analysis.
+The binary, link-action report, and reusable Bazel cache are in
+`../build-wee8/` relative to the Proxy checkout. Set `WEE8_OUT` to override
+that directory. The build runs offline once the local inputs and builder
+image are available. Rebuild the producer image when its V8 pin, toolchain
+or ABI changes.
+
 ### Build Flags
 
 Note that we changed a bunch of compilation flags, when comparing to upstream. Most (but not all) of these changes are on the [bazelrc](./bazelrc) file, which is included from the [main .bazelrc](../.bazelrc) file. Again, feel free to tweak these files during local development.

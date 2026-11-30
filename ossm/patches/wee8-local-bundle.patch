@@ -1,0 +1,33 @@
+--- a/bazel/BUILD
++++ b/bazel/BUILD
+@@ -723,12 +723,27 @@
+-# wee8 engine: envoy_toolshed prebuilt by default, source for configs the
+-# prebuilt is incompatible with (gcc libstdc++ ABI; sanitizers need instrumented deps).
++# An OSSM build can supply a matching archive on Linux x86_64.
++config_setting(
++    name = "ossm_prebuilt_wee8",
++    constraint_values = ["@platforms//os:linux", "@platforms//cpu:x86_64"],
++    define_values = {"ossm_prebuilt_wee8": "1"},
++    flag_values = {":openssl": "True"},
++)
++
++alias(
++    name = "ossm_wee8",
++    actual = select({
++        ":ossm_prebuilt_wee8": "@wee8_prebuilt_x86_64_libstdcxx//:wee8",
++        "//conditions:default": "@proxy-wasm-cpp-host//bazel:wee8_no_pointer_compression",
++    }),
++)
++
++# Sanitizers always compile their own instrumented V8.
+ alias(
+     name = "wee8_engine",
+     actual = select({
+         ":asan_build": "@proxy-wasm-cpp-host//bazel:wee8_no_pointer_compression",
+         ":msan_build": "@proxy-wasm-cpp-host//bazel:wee8_no_pointer_compression",
+         ":tsan_build": "@proxy-wasm-cpp-host//bazel:wee8_no_pointer_compression",
+-        "//conditions:default": "@proxy-wasm-cpp-host//bazel:wee8_no_pointer_compression",
++        "//conditions:default": ":ossm_wee8",
+     }),
+     visibility = ["//visibility:public"],
+ )

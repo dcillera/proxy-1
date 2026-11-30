@@ -174,6 +174,7 @@ echo ">> Applying OSSM source patches to the vendored Envoy tree"
 #   full host libstdc++ for the build arch, so the patch drops that plumbing and
 #   uses the host toolchain's libstdc++ (-stdlib=libstdc++) instead.
 ENVOY_PATCHES=(
+  "wee8-local-bundle.patch"
   "openssl-prefixer-host-libstdcxx.patch"
 )
 for p in "${ENVOY_PATCHES[@]}"; do
